@@ -1,0 +1,18 @@
+# Ignore dependencies
+node_modules/
+
+# Ignore local configuration and secrets
+.env
+
+# Ignore SQL scripts as requested by user
+sql/
+
+# Ignore log files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Ignore OS files
+.DS_Store
+Thumbs.db

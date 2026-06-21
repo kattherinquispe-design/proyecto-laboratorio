@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio: Base de Datos y Algoritmos</title>
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Hojas de estilo personalizadas -->
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+    <!-- BARRA LATERAL (SIDEBAR) -->
+    <aside>
+        <div class="brand">
+            <img src="img/logo.png" alt="Logo Laboratorio">
+            <div class="brand-text">
+                <h1>Lab. DB & Alg</h1>
+                <span>Sistemas & Algoritmos</span>
+            </div>
+        </div>
+
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-target="articulos">
+                    <button>
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                        Artículos
+                    </button>
+                </li>
+                <li class="nav-item" data-target="consultas">
+                    <button>
+                        <i class="fa-solid fa-magnifying-glass-database"></i>
+                        Consultas SQL
+                    </button>
+                </li>
+                <li class="nav-item" data-target="bubblesort">
+                    <button>
+                        <i class="fa-solid fa-arrow-down-up-across-line"></i>
+                        Bubble Sort
+                    </button>
+                </li>
+                <li class="nav-item" data-target="inventario">
+                    <button>
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                        Inventario Ferretería
+                    </button>
+                </li>
+                <li class="nav-item" data-target="codigo-sql">
+                    <button>
+                        <i class="fa-solid fa-code"></i>
+                        Ver Scripts SQL
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Laboratorio UTP &copy; 2026</p>
+            <p>Sistemas Distribuidos</p>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main>
+        
+        <!-- SECCIÓN 1: REGISTRO Y LISTADO DE ARTÍCULOS -->
+        <section id="sec-articulos" class="section active">
+            <div class="section-header">
+                <h2>Gestión de Artículos</h2>
+                <p>Registra nuevos productos y visualiza la base de datos a través de procedimientos almacenados de MySQL.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <i class="fa-solid fa-square-plus"></i>
+                    Registrar Nuevo Artículo
+                </div>
+                <form id="form-articulo">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="codigo">Código del Artículo</label>
+                            <input type="text" id="codigo" placeholder="Ej: ART009" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="nombre">Nombre / Descripción</label>
+                            <input type="text" id="nombre" placeholder="Ej: Llave de Impacto 18V" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="precio">Precio (S/.)</label>
+                            <input type="number" id="precio" step="0.01" min="0" placeholder="Ej: 349.99" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="stock">Stock Disponible</label>
+                            <input type="number" id="stock" min="0" placeholder="Ej: 10" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="marca">Marca</label>
+                            <input type="text" id="marca" placeholder="Ej: Bosch" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="modelo">Modelo</label>
+                            <input type="text" id="modelo" placeholder="Ej: GDS 18V-400" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i> Guardar Artículo
+                    </button>
+                    <button type="button" id="btn-insertar-cinco" class="btn btn-secondary" style="margin-left: 12px;">
+                        <i class="fa-solid fa-plus-minus"></i> Cargar 5 Artículos de Prueba (sp_insertar_cinco_articulos)
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <i class="fa-solid fa-list"></i>
+                    Lista de Artículos en Base de Datos
+                </div>
+                <div class="table-container">
+                    <table id="tabla-articulos">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Marca</th>
+                                <th>Modelo</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Se carga dinámicamente -->
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted);">Cargando artículos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: CONSULTAS DE PROCEDIMIENTOS -->
+        <section id="sec-consultas" class="section">
+            <div class="section-header">
+                <h2>Consultas de Procedimientos Almacenados</h2>
+                <p>Interactúa con diferentes procedimientos almacenados complejos creados en MySQL para realizar consultas directas.</p>
+            </div>
+
+            <div class="query-grid">
+                
+                <!-- Consulta 1: Artículos por Marca -->
+                <div class="card query-box">
+                    <div>
+                        <div class="card-title">
+                            <i class="fa-solid fa-tag"></i>
+                            Cantidad de Artículos por Marca
+                        </div>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                            Consulta cuántos artículos registrados pertenecen a la marca especificada.
+                        </p>
+                        <div class="query-inputs">
+                            <input type="text" id="query-marca-input" placeholder="Ej: Bosch">
+                            <button id="btn-query-marca" class="btn btn-primary">Consultar</button>
+                        </div>
+                    </div>
+                    <div id="result-marca" class="query-result-box">
+                        Ingresa una marca y presiona "Consultar".
+                    </div>
+                </div>
+
+                <!-- Consulta 2: Buscar Artículos por Modelo -->
+                <div class="card query-box" style="grid-column: span 1;">
+                    <div>
+                        <div class="card-title">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            Buscar Artículos por Modelo
+                        </div>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                            Lista coincidencias de artículos filtrando por el nombre del modelo.
+                        </p>
+                        <div class="query-inputs">
+                            <input type="text" id="query-modelo-input" placeholder="Ej: GSB">
+                            <button id="btn-query-modelo" class="btn btn-primary">Buscar</button>
+                        </div>
+                    </div>
+                    <div id="result-modelo" class="query-result-box" style="max-height: 250px; overflow-y: auto;">
+                        Ingresa un modelo y presiona "Buscar".
+                    </div>
+                </div>
+
+                <!-- Consulta 3: Artículos sin Stock -->
+                <div class="card query-box">
+                    <div>
+                        <div class="card-title">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            Artículos que no tienen Stock
+                        </div>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                            Muestra todos los artículos cuyo stock actual es exactamente 0.
+                        </p>
+                        <button id="btn-query-stock" class="btn btn-primary" style="width: 100%; margin-bottom: 16px;">
+                            <i class="fa-solid fa-list-check"></i> Obtener Artículos sin Stock
+                        </button>
+                    </div>
+                    <div id="result-stock" class="query-result-box" style="max-height: 250px; overflow-y: auto;">
+                        Presiona el botón para listar los productos agotados.
+                    </div>
+                </div>
+
+                <!-- Consulta 4: Empleado con Salario Máximo -->
+                <div class="card query-box">
+                    <div>
+                        <div class="card-title">
+                            <i class="fa-solid fa-sack-dollar"></i>
+                            Empleado con el Salario Más Alto
+                        </div>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                            Consulta al empleado registrado en planilla con el sueldo mensual más alto del sistema.
+                        </p>
+                        <button id="btn-query-salario" class="btn btn-primary" style="width: 100%; margin-bottom: 16px;">
+                            <i class="fa-solid fa-user-tie"></i> Buscar Empleado Mejor Pagado
+                        </button>
+                    </div>
+                    <div id="result-salario" class="query-result-box">
+                        Presiona el botón para obtener el empleado.
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: ORDENAMIENTO DE PRECIOS (BUBBLE SORT) -->
+        <section id="sec-bubblesort" class="section">
+            <div class="section-header">
+                <h2>Ordenamiento de Precios (Bubble Sort)</h2>
+                <p>Simulación e interactividad para comprender el algoritmo de ordenación Bubble Sort aplicado a una lista de precios.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    Visualizador del Algoritmo Bubble Sort
+                </div>
+
+                <div class="sort-container">
+                    <!-- Visualizador de Barras de Array -->
+                    <div id="array-container" class="array-visualizer">
+                        <!-- Las barras de precios se renderizarán dinámicamente -->
+                    </div>
+
+                    <!-- Datos y Controles -->
+                    <div class="action-row">
+                        <div class="list-display">
+                            <strong>Lista Actual: </strong>
+                            <div id="current-list-tags" class="list-values">
+                                <!-- Tags de valores -->
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 12px;">
+                            <button id="btn-generate-prices" class="btn btn-secondary">
+                                <i class="fa-solid fa-dice"></i> Nuevos Precios
+                            </button>
+                            <button id="btn-sort-prices" class="btn btn-success">
+                                <i class="fa-solid fa-play"></i> Ordenar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cuadro de Antes y Después -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 12px;">
+                        <div class="query-result-box has-data" style="border-style: solid;">
+                            <h4 style="margin-bottom: 8px; font-family: var(--font-heading); color: var(--primary);">
+                                <i class="fa-solid fa-arrow-down-short-wide"></i> Estado Inicial (Antes)
+                            </h4>
+                            <div id="bs-before" style="font-family: var(--font-heading); font-size: 16px; font-weight: 600;">-</div>
+                        </div>
+                        <div class="query-result-box has-data" style="border-style: solid;">
+                            <h4 style="margin-bottom: 8px; font-family: var(--font-heading); color: var(--success);">
+                                <i class="fa-solid fa-arrow-up-wide-short"></i> Estado Final (Después)
+                            </h4>
+                            <div id="bs-after" style="font-family: var(--font-heading); font-size: 16px; font-weight: 600; color: var(--success);">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: GESTIÓN DE INVENTARIO -->
+        <section id="sec-inventario" class="section">
+            <div class="section-header">
+                <h2>Gestión de Inventario (Ferretería)</h2>
+                <p>Ordenamiento compuesto: se clasifica el inventario de productos por precio (menor a mayor) y, si coinciden, se ordena alfabéticamente por nombre.</p>
+            </div>
+
+            <div class="card">
+                <div class="inventory-header">
+                    <div class="card-title" style="margin-bottom: 0;">
+                        <i class="fa-solid fa-dolly"></i>
+                        Inventario de Ferretería
+                    </div>
+                    <div class="inventory-controls">
+                        <button id="btn-restore-inventory" class="btn btn-outline">
+                            <i class="fa-solid fa-rotate-left"></i> Desordenar
+                        </button>
+                        <button id="btn-sort-inventory" class="btn btn-primary">
+                            <i class="fa-solid fa-arrow-down-a-z"></i> Ordenar (Precio y Nombre)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="tabla-inventario">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nombre del Producto</th>
+                                <th>Precio (S/.)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Cargado dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: VER SCRIPTS SQL -->
+        <section id="sec-codigo-sql" class="section">
+            <div class="section-header">
+                <h2>Scripts SQL del Sistema</h2>
+                <p>Visualiza el código de inicialización, definición de tablas y procedimientos almacenados cargados en el servidor MySQL.</p>
+            </div>
+
+            <div class="card">
+                <div class="inventory-header" style="margin-bottom: 16px;">
+                    <div class="card-title" style="margin-bottom: 0;">
+                        <i class="fa-solid fa-terminal"></i>
+                        Código Fuente de la Base de Datos
+                    </div>
+                    <div>
+                        <select id="select-sql-file" style="padding: 8px 16px;">
+                            <option value="usuario.sql">1. Configuración de Usuario (usuario.sql)</option>
+                            <option value="tablas.sql">2. Estructura de Tablas (tablas.sql)</option>
+                            <option value="procedimientos.sql">3. Procedimientos Almacenados (procedimientos.sql)</option>
+                        </select>
+                    </div>
+                </div>
+                <pre><code id="sql-code-viewer">Cargando script SQL...</code></pre>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- NOTIFICACIONES TOAST -->
+    <div id="toast-container" class="toast">
+        <i id="toast-icon" class="fa-solid"></i>
+        <span id="toast-message">Mensaje</span>
+    </div>
+
+    <!-- Scripts del Sistema -->
+    <script src="js/articulos.js"></script>
+    <script src="js/bubblesort.js"></script>
+    <script src="js/inventario.js"></script>
+    
+    <!-- Script General de Navegación y Toasts -->
+    <script>
+        // Sistema de navegación por pestañas de la sidebar
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                // Quitar clase activa
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                
+                // Activar pestaña actual
+                item.classList.add('active');
+                const target = item.getAttribute('data-target');
+                document.getElementById(`sec-${target}`).classList.add('active');
+                
+                // Si la pestaña es "Scripts SQL", cargar el código
+                if (target === 'codigo-sql') {
+                    cargarCodigoSQL();
+                }
+            });
+        });
+
+        // Utilidad de Toasts
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast-container');
+            const icon = document.getElementById('toast-icon');
+            const msgSpan = document.getElementById('toast-message');
+            
+            // Limpiar clases
+            toast.className = 'toast';
+            toast.classList.add(`toast-${type}`);
+            
+            // Icono adecuado
+            if (type === 'success') {
+                icon.className = 'fa-solid fa-circle-check';
+            } else if (type === 'error') {
+                icon.className = 'fa-solid fa-circle-xmark';
+            } else {
+                icon.className = 'fa-solid fa-circle-info';
+            }
+            
+            msgSpan.innerText = message;
+            
+            // Mostrar
+            toast.classList.add('show');
+            
+            // Ocultar tras 3.5 segundos
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        // Carga de Scripts SQL
+        async function cargarCodigoSQL() {
+            const select = document.getElementById('select-sql-file');
+            const filename = select.value;
+            const codeViewer = document.getElementById('sql-code-viewer');
+            
+            codeViewer.innerText = 'Cargando archivo...';
+            try {
+                // Hacer fetch del archivo sql
+                const response = await fetch(`sql/${filename}`);
+                if (!response.ok) throw new Error('No se pudo leer el archivo SQL.');
+                const text = await response.text();
+                codeViewer.innerText = text;
+            } catch (err) {
+                codeViewer.innerText = `Error al cargar el archivo SQL:\n${err.message}\n\nPor favor, verifica que los archivos estén en la carpeta /sql/.`;
+            }
+        }
+        
+        document.getElementById('select-sql-file').addEventListener('change', cargarCodigoSQL);
+    </script>
+</body>
+</html>
